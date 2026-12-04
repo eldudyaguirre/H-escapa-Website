@@ -97,8 +97,13 @@ def _crear_pdf_fondo(imagen, ancho, alto, opacidad=1.0, marca_agua=False):
             x = (ancho - dib_ancho) / 2
             y = (alto - dib_alto) / 2
         else:
-            dib_ancho, dib_alto = ancho, alto
-            x = y = 0
+            # La cabecera es una franja horizontal: conservar proporciones y ubicarla arriba.
+            max_alto = alto * 0.28
+            escala = min(ancho / original.width, max_alto / original.height)
+            dib_ancho = original.width * escala
+            dib_alto = original.height * escala
+            x = (ancho - dib_ancho) / 2
+            y = alto - dib_alto
         pdf.drawImage(ImageReader(original), x, y, width=dib_ancho, height=dib_alto, mask="auto")
     pdf.save()
     buffer.seek(0)
