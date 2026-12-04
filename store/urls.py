@@ -1,6 +1,6 @@
 from django.contrib.sitemaps.views import sitemap
 from django.urls import path
-from . import views
+from . import views, documentos_pdf
 from store.sitemaps import StaticViewSitemap
 
 sitemaps = {"static": StaticViewSitemap}
@@ -8,6 +8,7 @@ sitemaps = {"static": StaticViewSitemap}
 urlpatterns = [
     path("", views.home, name="home"),
     path("inicio/", views.homein, name="homein"),
+    path("homein-documentos-pdf/", documentos_pdf.documentos_pdf, name="documentos_pdf"),
     path("about/", views.about, name="about"),
     path("contact/", views.contactanos, name="contact"),
     path("agendamiento/", views.agendamiento, name="agendamiento"),
