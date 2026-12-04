@@ -3,6 +3,8 @@ import os
 import shutil
 import subprocess
 import tempfile
+import zipfile
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 from PIL import Image
@@ -36,6 +38,28 @@ def _localizar_libreoffice():
     return next((str(p) for p in candidatos if p and Path(p).is_file()), None)
 
 
+def _reservar_espacio_cabecera(archivo_docx, margen_superior_twips=4200):
+    """Reserva espacio para el membrete sin alterar el resto del formato DOCX."""
+    entrada = io.BytesIO(archivo_docx)
+    salida = io.BytesIO()
+    ns = {"w": "http://schemas.openxmlformats.org/wordprocessingml/2006/main"}
+    ET.register_namespace("w", ns["w"])
+
+    with zipfile.ZipFile(entrada, "r") as original, zipfile.ZipFile(salida, "w", zipfile.ZIP_DEFLATED) as nuevo:
+        for item in original.infolist():
+            contenido = original.read(item.filename)
+            if item.filename == "word/document.xml":
+                raiz = ET.fromstring(contenido)
+                for pgmar in raiz.findall(".//w:sectPr/w:pgMar", ns):
+                    actual = int(pgmar.get(f"{{{ns['w']}}}top", "0"))
+                    if actual < margen_superior_twips:
+                        pgmar.set(f"{{{ns['w']}}}top", str(margen_superior_twips))
+                contenido = ET.tostring(raiz, encoding="utf-8", xml_declaration=True)
+            nuevo.writestr(item, contenido)
+
+    return salida.getvalue()
+
+
 def _convertir_docx_a_pdf(archivo_docx, carpeta):
     ejecutable = _localizar_libreoffice()
     if not ejecutable:
@@ -48,7 +72,7 @@ def _convertir_docx_a_pdf(archivo_docx, carpeta):
     salida = Path(carpeta) / "convertido"
     perfil = Path(carpeta) / "perfil-libreoffice"
     salida.mkdir()
-    origen.write_bytes(archivo_docx)
+    origen.write_bytes(_reservar_espacio_cabecera(archivo_docx))
 
     comando = [
         ejecutable,
@@ -127,12 +151,17 @@ def _aplicar_membrete(pdf_entrada):
     for indice, pagina in enumerate(lector.pages):
         ancho = float(pagina.mediabox.width)
         alto = float(pagina.mediabox.height)
-        fondo = (
-            _crear_pdf_fondo(cabecera, ancho, alto)
-            if indice == 0
-            else _crear_pdf_fondo(marca_agua, ancho, alto, opacidad=0.20, marca_agua=True)
+        # Marca de agua detrás del contenido en todas las páginas, incluida la primera.
+        fondo = _crear_pdf_fondo(
+            marca_agua, ancho, alto, opacidad=0.20, marca_agua=True
         )
         pagina.merge_page(fondo, over=False)
+
+        # La cabecera institucional se aplica únicamente en la primera página.
+        if indice == 0:
+            membrete = _crear_pdf_fondo(cabecera, ancho, alto)
+            pagina.merge_page(membrete, over=False)
+
         escritor.add_page(pagina)
 
     salida = io.BytesIO()
