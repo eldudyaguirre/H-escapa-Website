@@ -1,0 +1,71 @@
+{% extends "frm-menpri.html" %}
+{% load static %}
+
+{% block title %}Generar PDF | H-Escapa{% endblock %}
+
+{% block content %}
+<style>
+  .pdf-tool{max-width:920px;margin:0 auto;padding:26px 18px 48px}
+  .pdf-tool-head{margin-bottom:24px}
+  .pdf-tool-head h1{font-family:Marcellus,serif;margin:0 0 8px;color:#245e59}
+  .pdf-tool-head p{margin:0;color:#687775}
+  .pdf-tool-card{background:#fff;border:1px solid #e2ece9;border-radius:18px;padding:28px;box-shadow:0 12px 32px rgba(30,75,68,.07)}
+  .pdf-tool-upload{display:block;border:2px dashed #a9cbc4;border-radius:15px;padding:30px 20px;text-align:center;background:#f7fbfa;cursor:pointer}
+  .pdf-tool-upload:hover{border-color:#287e73;background:#f0f8f6}
+  .pdf-tool-upload i{font-size:42px;color:#287e73}
+  .pdf-tool-upload strong{display:block;margin:8px 0;color:#245e59;font-size:1.05rem}
+  .pdf-tool-upload span{color:#71817e;font-size:.88rem}
+  .pdf-tool-file{margin-top:12px;color:#245e59;font-weight:600;overflow-wrap:anywhere}
+  .pdf-tool-submit{margin-top:20px;border:0;border-radius:10px;padding:13px 22px;background:#287e73;color:#fff;font-weight:700;cursor:pointer}
+  .pdf-tool-submit:hover{background:#1e625a}
+  .pdf-tool-note{margin-top:22px;padding:16px 18px;border-radius:12px;background:#f3f8f7;color:#53635f;font-size:.9rem}
+  .pdf-tool-note ul{margin:8px 0 0;padding-left:20px}
+  .pdf-tool-messages{margin-bottom:18px}
+  .pdf-tool-message{padding:12px 15px;border-radius:9px;background:#fff2e9;color:#9b4b20}
+  @media(max-width:600px){.pdf-tool{padding:18px 10px 30px}.pdf-tool-card{padding:18px}.pdf-tool-upload{padding:24px 12px}}
+</style>
+<section class="pdf-tool">
+  <header class="pdf-tool-head">
+    <h1>Generar PDF con membrete</h1>
+    <p>Convierte certificados e informes de Word en documentos PDF con la identidad gráfica de H-Escapa.</p>
+  </header>
+
+  {% if messages %}
+    <div class="pdf-tool-messages" aria-live="polite">
+      {% for message in messages %}<div class="pdf-tool-message">{{ message }}</div>{% endfor %}
+    </div>
+  {% endif %}
+
+  <div class="pdf-tool-card">
+    <form method="post" enctype="multipart/form-data">
+      {% csrf_token %}
+      <label class="pdf-tool-upload" for="documento">
+        <i class="bx bx-cloud-upload" aria-hidden="true"></i>
+        <strong>Selecciona tu documento Word</strong>
+        <span>Formato .docx · Tamaño máximo 20 MB</span>
+        <div class="pdf-tool-file" id="pdfFileName">Ningún archivo seleccionado</div>
+      </label>
+      <input type="file" id="documento" name="documento" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" required hidden>
+      <button class="pdf-tool-submit" type="submit"><i class="bx bx-file-pdf" aria-hidden="true"></i> Convertir y descargar PDF</button>
+    </form>
+
+    <div class="pdf-tool-note">
+      <strong>Diseño aplicado automáticamente</strong>
+      <ul>
+        <li>Primera página: cabecera original de H-Escapa.</li>
+        <li>Páginas siguientes: logotipo de fondo con opacidad del 20 %.</li>
+        <li>El archivo Word original no se modifica.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+<script>
+  (function(){
+    const input=document.getElementById('documento');
+    const label=document.getElementById('pdfFileName');
+    if(input&&label) input.addEventListener('change',function(){
+      label.textContent=this.files&&this.files.length?this.files[0].name:'Ningún archivo seleccionado';
+    });
+  })();
+</script>
+{% endblock %}
