@@ -30,8 +30,8 @@ def _localizar_libreoffice():
         configurado,
         shutil.which("soffice"),
         shutil.which("libreoffice"),
-        r"C:\\Program Files\\LibreOffice\\program\\soffice.exe",
-        r"C:\\Program Files (x86)\\LibreOffice\\program\\soffice.exe",
+        r"C:\Program Files\LibreOffice\program\soffice.exe",
+        r"C:\Program Files (x86)\LibreOffice\program\soffice.exe",
     ]
     return next((str(p) for p in candidatos if p and Path(p).is_file()), None)
 
