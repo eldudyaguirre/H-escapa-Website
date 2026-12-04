@@ -127,7 +127,7 @@ def _aplicar_membrete(pdf_entrada):
             if indice == 0
             else _crear_pdf_fondo(marca_agua, ancho, alto, opacidad=0.20, marca_agua=True)
         )
-        pagina.merge_page(fondo, over=True)
+        pagina.merge_page(fondo, over=False)
         escritor.add_page(pagina)
 
     salida = io.BytesIO()
