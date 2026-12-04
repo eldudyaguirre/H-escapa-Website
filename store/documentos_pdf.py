@@ -38,7 +38,7 @@ def _localizar_libreoffice():
     return next((str(p) for p in candidatos if p and Path(p).is_file()), None)
 
 
-def _reservar_espacio_cabecera(archivo_docx, margen_superior_twips=4200):
+def _reservar_espacio_cabecera(archivo_docx, margen_superior_twips=2500):
     """Reserva espacio para el membrete sin alterar el resto del formato DOCX."""
     entrada = io.BytesIO(archivo_docx)
     salida = io.BytesIO()
@@ -105,14 +105,12 @@ def _convertir_docx_a_pdf(archivo_docx, carpeta):
     return pdf_generado
 
 
-def _crear_pdf_fondo(imagen, ancho, alto, opacidad=1.0, marca_agua=False):
+def _crear_pdf_fondo(imagen, ancho, alto, marca_agua=False):
     buffer = io.BytesIO()
     pdf = canvas.Canvas(buffer, pagesize=(ancho, alto))
     with Image.open(imagen) as original:
         original = original.convert("RGBA")
         if marca_agua:
-            alpha = original.getchannel("A").point(lambda valor: round(valor * opacidad))
-            original.putalpha(alpha)
             max_ancho = ancho * 0.48
             max_alto = alto * 0.48
             escala = min(max_ancho / original.width, max_alto / original.height)
@@ -153,7 +151,7 @@ def _aplicar_membrete(pdf_entrada):
         alto = float(pagina.mediabox.height)
         # Marca de agua detrás del contenido en todas las páginas, incluida la primera.
         fondo = _crear_pdf_fondo(
-            marca_agua, ancho, alto, opacidad=0.20, marca_agua=True
+            marca_agua, ancho, alto, marca_agua=True
         )
         pagina.merge_page(fondo, over=False)
 
